@@ -1,6 +1,6 @@
-# Kavra Agency
+# Kavro Agency
 
-Premium one-page site for Kavra Agency, built with React and Vite.
+Premium one-page site for Kavro Agency, built with React and Vite.
 
 ## Run locally
 

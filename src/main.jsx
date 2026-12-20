@@ -11,18 +11,12 @@ const services = [
   { number: '06', title: 'Custom Solutions', text: 'The right answer when the usual answer does not fit your ambition.' },
 ]
 
-const projects = [
-  { title: 'Morrow', type: 'Brand & digital experience', year: '2024', className: 'project-morrow', art: 'morrow-art' },
-  { title: 'Onda Objects', type: 'E-commerce · identity', year: '2024', className: 'project-onda', art: 'onda-art' },
-  { title: 'Hush House', type: 'Strategy · web development', year: '2023', className: 'project-hush', art: 'hush-art' },
-]
-
 function Arrow({ diagonal = false }) {
   return <span className={diagonal ? 'arrow arrow-diagonal' : 'arrow'}>↗</span>
 }
 
 function Logo() {
-  return <a className="logo" href="#top" aria-label="Kavra Agency home"><span className="logo-mark">K</span><span>kavra</span></a>
+  return <a className="logo" href="#top" aria-label="Kavro Agency home"><span className="logo-mark">K</span><span>kavro</span></a>
 }
 
 function Header() {
@@ -33,7 +27,7 @@ function Header() {
       <nav className={open ? 'nav-links is-open' : 'nav-links'} aria-label="Main navigation">
         <a href="#about" onClick={() => setOpen(false)}>About</a>
         <a href="#services" onClick={() => setOpen(false)}>Services</a>
-        <a href="#work" onClick={() => setOpen(false)}>Work</a>
+        <a href="#studio" onClick={() => setOpen(false)}>Studio</a>
         <a href="#process" onClick={() => setOpen(false)}>Process</a>
         <a href="#models" onClick={() => setOpen(false)}>Models</a>
       </nav>
@@ -48,12 +42,12 @@ function Reveal({ children, className = '' }) {
 }
 
 function HeroArt() {
-  return <div className="hero-art" aria-label="Abstract Kavra visual">
+  return <div className="hero-art" aria-label="Abstract Kavro visual">
     <div className="hero-grid" />
     <div className="hero-orbit orbit-one" />
     <div className="hero-orbit orbit-two" />
     <div className="hero-orb"><span>KA</span></div>
-    <div className="hero-art-label label-top">KAVRA / 01 — DIGITAL STUDIO</div>
+    <div className="hero-art-label label-top">KAVRO / 01 — DIGITAL STUDIO</div>
     <div className="hero-art-label label-bottom">MAKE IT MATTER <span>↗</span></div>
   </div>
 }
@@ -76,7 +70,7 @@ function Hero() {
 function About() {
   return <section className="section about" id="about"><div className="container about-grid">
     <Reveal><p className="section-kicker">A small studio with a wide lens</p></Reveal>
-    <Reveal><div className="about-copy"><h2>Good work has a <em>feeling</em> before it has a format.</h2><p>We are Kavra — a focused digital agency for ambitious founders, teams and brands. We bring strategy, craft and just enough friction to make something people notice.</p><a className="text-link" href="#contact">Get to know us <Arrow /></a></div></Reveal>
+        <Reveal><div className="about-copy"><h2>Good work has a <em>feeling</em> before it has a format.</h2><p>We are Kavro — a focused digital agency for ambitious founders, teams and brands. We bring strategy, craft and just enough friction to make something people notice.</p><a className="text-link" href="#contact">Get to know us <Arrow /></a></div></Reveal>
     <Reveal className="about-note"><span>Our belief</span><strong>Clarity is a creative advantage.</strong></Reveal>
   </div></section>
 }
@@ -85,14 +79,8 @@ function Services() {
   return <section className="section services" id="services"><div className="container"><Reveal><div className="section-heading"><p className="section-kicker">What we do</p><h2>From first thought<br /><em>to lasting impression.</em></h2></div></Reveal><div className="services-grid">{services.map((service, i) => <Reveal key={service.number} className={service.className}><article className="service-item"><div className="service-top"><span>{service.number}</span><Arrow /></div><h3>{service.title}</h3><p>{service.text}</p><span className="service-rule" /></article></Reveal>)}</div></div></section>
 }
 
-function ProjectArt({ type }) {
-  if (type === 'morrow-art') return <div className="art-inner art-morrow"><div className="morrow-sun" /><div className="morrow-type">MORROW<br /><small>EVERYDAY / EXTRAORDINARY</small></div><div className="morrow-shape" /></div>
-  if (type === 'onda-art') return <div className="art-inner art-onda"><div className="onda-ring" /><div className="onda-copy">O<br /><span>onda objects</span></div><div className="onda-line" /></div>
-  return <div className="art-inner art-hush"><div className="hush-moon" /><div className="hush-type">HUSH<br /><span>HOUSE</span></div><div className="hush-grid" /></div>
-}
-
-function Work() {
-  return <section className="section work" id="work"><div className="container"><Reveal><div className="work-heading"><div><p className="section-kicker">Selected work</p><h2>Made to be <em>felt.</em></h2></div><a className="text-link" href="mailto:kavroagency21@gmail.com">See all projects <Arrow /></a></div></Reveal><div className="projects-grid">{projects.map((project) => <Reveal key={project.title} className={project.className}><a className="project" href="#contact"><div className={`project-art ${project.art}`}><ProjectArt type={project.art} /></div><div className="project-meta"><div><h3>{project.title}</h3><p>{project.type}</p></div><span>{project.year} <Arrow /></span></div></a></Reveal>)}</div></div></section>
+function Studio() {
+  return <section className="section studio" id="studio"><div className="container studio-grid"><Reveal><div className="studio-copy"><p className="section-kicker">A new European agency</p><h2>Ideas with<br /><em>direction.</em></h2><p>Born in Milan, working across Europe. Kavro helps ambitious teams turn a clear point of view into digital work people can feel.</p><a className="text-link" href="#contact">Start a conversation <Arrow /></a></div></Reveal><Reveal className="studio-visual"><div className="studio-line line-one" /><div className="studio-line line-two" /><div className="studio-point" /><span className="studio-label studio-label-top">MILAN · 45°28′N</span><span className="studio-label studio-label-bottom">KAVRO / EUROPE</span><span className="studio-label studio-label-center">NEW / NOW</span></Reveal></div></section>
 }
 
 function Process() {
@@ -116,8 +104,8 @@ function Contact() {
   return <section className="section contact" id="contact"><div className="container contact-grid"><Reveal><div className="contact-intro"><p className="section-kicker">Have a good one?</p><h2>Let&apos;s make<br /><em>it matter.</em></h2><p>Tell us what you are working on, where you are stuck or where you want to go next.</p><a href="mailto:kavroagency21@gmail.com" className="contact-email">kavroagency21@gmail.com <Arrow /></a></div></Reveal><Reveal><form className="contact-form" onSubmit={submit} noValidate><div className="form-row"><label>Name<input name="name" type="text" placeholder="Your name" /></label><label>Email<input name="email" type="email" placeholder="you@company.com" /></label></div><label>What can we help with?<textarea name="message" rows="4" placeholder="A few words about the project, timeline or ambition..." /></label><div className="form-bottom"><span>{status === 'success' ? 'Thank you — we will be in touch shortly.' : status === 'loading' ? 'Sending your note…' : 'Usually replies within 1–2 working days.'}</span><button className="button button-light" type="submit" disabled={status === 'loading'}>{status === 'loading' ? 'Sending' : 'Send inquiry'} <Arrow /></button></div>{error && <p className="form-error" role="alert">{error}</p>}</form></Reveal></div></section>
 }
 
-function Footer() { return <footer className="footer"><div className="container footer-top"><Logo /><p>Digital with direction.<br />Built with intent.</p><a className="footer-arrow" href="#top" aria-label="Back to top">↗</a></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Kavra Agency</span><span>Milan / Worldwide</span><div><a href="mailto:kavroagency21@gmail.com">Email</a></div></div></footer> }
+function Footer() { return <footer className="footer"><div className="container footer-top"><Logo /><p>Digital with direction.<br />Built with intent.</p><a className="footer-arrow" href="#top" aria-label="Back to top">↗</a></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Kavro Agency</span><span>Milan / Worldwide</span><div><a href="mailto:kavroagency21@gmail.com">Email</a></div></div></footer> }
 
-function App() { useEffect(() => { const observer = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) entry.target.classList.add('is-visible') }), { threshold: 0.12 }); document.querySelectorAll('.reveal').forEach((el) => observer.observe(el)); return () => observer.disconnect() }, []); return <><Header /><main><Hero /><About /><Services /><Work /><Process /><Models /><Contact /></main><Footer /></> }
+function App() { useEffect(() => { const observer = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) entry.target.classList.add('is-visible') }), { threshold: 0.12 }); document.querySelectorAll('.reveal').forEach((el) => observer.observe(el)); return () => observer.disconnect() }, []); return <><Header /><main><Hero /><About /><Services /><Studio /><Process /><Models /><Contact /></main><Footer /></> }
 
 createRoot(document.getElementById('root')).render(<StrictMode><App /></StrictMode>)
