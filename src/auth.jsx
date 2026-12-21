@@ -6,7 +6,8 @@ function closeOverlay() {
 }
 
 export function GoogleAuth() {
-  const [error, setError] = useState('')
+  const oauthError = new URLSearchParams(window.location.search).get('error_description') || new URLSearchParams(window.location.search).get('error') || ''
+  const [error, setError] = useState(oauthError)
   const [loading, setLoading] = useState(false)
 
   async function signIn() {
@@ -16,7 +17,9 @@ export function GoogleAuth() {
     }
     setLoading(true)
     setError('')
-    const { error: authError } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}${window.location.pathname}#admin` } })
+    const callbackUrl = new URL(`${window.location.origin}${window.location.pathname}`)
+    callbackUrl.searchParams.set('auth', 'admin')
+    const { error: authError } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: callbackUrl.toString() } })
     if (authError) setError(authError.message)
     setLoading(false)
   }
