@@ -28,7 +28,6 @@ function Header() {
         <a href="#about" onClick={() => setOpen(false)}>About</a>
         <a href="#services" onClick={() => setOpen(false)}>Services</a>
         <a href="#studio" onClick={() => setOpen(false)}>Studio</a>
-        <a href="#process" onClick={() => setOpen(false)}>Process</a>
         <a href="#info" onClick={() => setOpen(false)}>Info</a>
         <a href="#models" onClick={() => setOpen(false)}>Models</a>
       </nav>
