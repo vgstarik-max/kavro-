@@ -22,6 +22,7 @@ function Logo() {
 
 function Header() {
   const [open, setOpen] = useState(false)
+  function openLogin(event) { event.preventDefault(); setOpen(false); window.location.hash = 'login' }
   return <header className="site-header">
     <div className="header-inner">
       <Logo />
@@ -31,8 +32,9 @@ function Header() {
         <a href="#studio" onClick={() => setOpen(false)}>Studio</a>
         <a href="#info" onClick={() => setOpen(false)}>Info</a>
         <a href="#models" onClick={() => setOpen(false)}>Models</a>
+        <a className="mobile-login" href="#login" onClick={openLogin}>Sign in with Google <Arrow /></a>
       </nav>
-      <a className="header-login" href="#login">Sign in <Arrow /></a>
+      <a className="header-login" href="#login" onClick={openLogin}>Sign in <Arrow /></a>
       <a className="header-cta" href="#contact">Let&apos;s talk <Arrow /></a>
       <button className={open ? 'menu-toggle is-open' : 'menu-toggle'} onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open}><span /><span /></button>
     </div>
