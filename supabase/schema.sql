@@ -38,6 +38,12 @@ create table if not exists public.contact_submissions (
   created_at timestamptz not null default now()
 );
 
+insert into public.profiles (id, email, full_name, role)
+select id, email, coalesce(raw_user_meta_data->>'full_name', raw_user_meta_data->>'name'), 'admin'
+from auth.users
+where lower(email) = 'kavroagency21@gmail.com'
+on conflict (id) do update set role = 'admin';
+
 alter table public.profiles enable row level security;
 alter table public.contact_submissions enable row level security;
 
