@@ -29,6 +29,7 @@ function Header() {
         <a href="#services" onClick={() => setOpen(false)}>Services</a>
         <a href="#studio" onClick={() => setOpen(false)}>Studio</a>
         <a href="#process" onClick={() => setOpen(false)}>Process</a>
+        <a href="#info" onClick={() => setOpen(false)}>Info</a>
         <a href="#models" onClick={() => setOpen(false)}>Models</a>
       </nav>
       <a className="header-cta" href="#contact">Let&apos;s talk <Arrow /></a>
@@ -59,7 +60,7 @@ function Hero() {
         <Reveal><p className="eyebrow">Independent digital agency <span className="eyebrow-dot" /></p></Reveal>
         <Reveal><h1>Digital with <em>direction.</em></h1></Reveal>
         <Reveal><p className="hero-lede">We build brands, websites and digital experiences for people making the next thing matter.</p></Reveal>
-        <Reveal><div className="hero-actions"><a className="button button-light" href="#contact">Start a project <Arrow /></a><a className="text-link" href="#work">See our work <Arrow /></a></div></Reveal>
+        <Reveal><div className="hero-actions"><a className="button button-light" href="#contact">Start a project <Arrow /></a><a className="text-link" href="#info">How it works <Arrow /></a></div></Reveal>
       </div>
       <Reveal className="hero-art-wrap"><HeroArt /></Reveal>
     </div>
@@ -83,13 +84,18 @@ function Studio() {
   return <section className="section studio" id="studio"><div className="container studio-grid"><Reveal><div className="studio-copy"><p className="section-kicker">A new European agency</p><h2>Ideas with<br /><em>direction.</em></h2><p>Born in Milan, working across Europe. Kavro helps ambitious teams turn a clear point of view into digital work people can feel.</p><a className="text-link" href="#contact">Start a conversation <Arrow /></a></div></Reveal><Reveal className="studio-visual"><div className="studio-line line-one" /><div className="studio-line line-two" /><div className="studio-point" /><span className="studio-label studio-label-top">MILAN · 45°28′N</span><span className="studio-label studio-label-bottom">KAVRO / EUROPE</span><span className="studio-label studio-label-center">NEW / NOW</span></Reveal></div></section>
 }
 
+function Info() {
+  const items = [['01', 'Become a model', 'Send us your name, city, measurements and a few natural images. No professional portfolio is required to introduce yourself.'], ['02', 'Order a production', 'Tell us what you need — a campaign, casting, editorial or digital launch. We will shape the right team and next step.'], ['03', 'Work with Kavro', 'For brands, photographers and creative teams: share the brief, the feeling and the deadline. We will come back with a clear direction.']]
+  return <section className="section info" id="info"><div className="container info-grid"><Reveal><div className="info-intro"><p className="section-kicker">Everything starts here</p><h2>A clear way<br /><em>in.</em></h2><p>Whether you want to be represented, book a production or build something with us, make the first move simple.</p></div></Reveal><div className="info-list">{items.map(([number, title, text]) => <Reveal key={number}><article className="info-item"><span>{number}</span><div><h3>{title}</h3><p>{text}</p></div><Arrow /></article></Reveal>)}</div></div></section>
+}
+
 function Process() {
   const steps = [['01', 'Listen', 'We start with the why, the tension and the opportunity hiding in plain sight.'], ['02', 'Shape', 'A clear direction turns a complex brief into a set of decisive moves.'], ['03', 'Make', 'Our designers and developers build with care, curiosity and a fast feedback loop.'], ['04', 'Release', 'We launch, learn and leave you with a digital foundation that keeps moving.']]
   return <section className="section process" id="process"><div className="container process-grid"><Reveal><div className="process-intro"><p className="section-kicker">How we work</p><h2>Small team.<br /><em>Big attention.</em></h2><p>No layers. No theatre. The people you meet are the people doing the work.</p></div></Reveal><div className="steps">{steps.map(([num, title, text]) => <Reveal key={num}><article className="step"><span>{num}</span><div><h3>{title}</h3><p>{text}</p></div><Arrow /></article></Reveal>)}</div></div></section>
 }
 
 function Models() {
-  return <section className="section models" id="models"><div className="container models-grid"><Reveal><div className="models-copy"><p className="section-kicker">Models</p><h2>Built in<br /><em>progress.</em></h2><p>Our model library is currently in development. We are shaping a small set of focused tools for teams who want clearer digital work.</p><span className="models-status"><i /> Models coming soon</span></div></Reveal><Reveal className="models-visual"><div className="model-orbit orbit-a" /><div className="model-orbit orbit-b" /><div className="model-core"><span>KV</span></div><div className="model-node node-a" /><div className="model-node node-b" /><div className="model-node node-c" /><span className="visual-label visual-label-a">IN DEVELOPMENT</span><span className="visual-label visual-label-b">KAVRA / 02</span></Reveal></div></section>
+  return <section className="section models" id="models"><div className="container"><Reveal><div className="models-heading"><p className="section-kicker">Models</p><h2>The space is ready.<br /><em>The faces come next.</em></h2></div></Reveal><Reveal className="models-empty"><div className="empty-frame"><span>MODEL ARCHIVE</span><i>+</i><span>COMING SOON</span></div></Reveal></div></section>
 }
 
 function Contact() {
@@ -106,6 +112,6 @@ function Contact() {
 
 function Footer() { return <footer className="footer"><div className="container footer-top"><Logo /><p>Digital with direction.<br />Built with intent.</p><a className="footer-arrow" href="#top" aria-label="Back to top">↗</a></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Kavro Agency</span><span>Milan / Worldwide</span><div><a href="mailto:kavroagency21@gmail.com">Email</a></div></div></footer> }
 
-function App() { useEffect(() => { const observer = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) entry.target.classList.add('is-visible') }), { threshold: 0.12 }); document.querySelectorAll('.reveal').forEach((el) => observer.observe(el)); return () => observer.disconnect() }, []); return <><Header /><main><Hero /><About /><Services /><Studio /><Process /><Models /><Contact /></main><Footer /></> }
+function App() { useEffect(() => { const observer = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) entry.target.classList.add('is-visible') }), { threshold: 0.12 }); document.querySelectorAll('.reveal').forEach((el) => observer.observe(el)); return () => observer.disconnect() }, []); return <><Header /><main><Hero /><About /><Services /><Studio /><Process /><Info /><Models /><Contact /></main><Footer /></> }
 
 createRoot(document.getElementById('root')).render(<StrictMode><App /></StrictMode>)
