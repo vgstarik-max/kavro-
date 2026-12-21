@@ -11,8 +11,11 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "latest",
-    "vite": "latest",
     "react": "latest",
-    "react-dom": "latest"
+    "react-dom": "latest",
+    "vite": "latest"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0"
   }
 }

@@ -17,3 +17,12 @@ npm start
 ```
 
 The contact form posts to `/api/contact`. Copy `.env.example` to `.env`, add a Resend API key and a verified sender domain, then deploy the Vite output plus `api/contact.js` to Vercel or another serverless host. Locally, `server.mjs` accepts the same endpoint and logs submissions when no key is configured.
+
+## Auth and admin setup
+
+1. Create a Supabase project and run [`supabase/schema.sql`](supabase/schema.sql) in the SQL Editor.
+2. In Supabase Auth, enable Google provider and add the deployed site URL plus `http://localhost:5173` to the redirect allow-list.
+3. Copy the Supabase URL and anon key to both `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` and the server-side `SUPABASE_URL` / `SUPABASE_ANON_KEY` variables. Keep `SUPABASE_SERVICE_ROLE_KEY` server-only.
+4. Set `RESEND_API_KEY` and a verified `RESEND_FROM` sender. Contact submissions are stored in Supabase and emailed to `kavroagency21@gmail.com`.
+
+Google sign-in creates a member profile automatically. The `kavroagency21@gmail.com` account is promoted to admin by the database trigger and can open `/admin`.

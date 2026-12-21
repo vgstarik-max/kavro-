@@ -1,5 +1,6 @@
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { AdminOverlay, GoogleAuth } from './auth.jsx'
 import './styles.css'
 
 const services = [
@@ -31,6 +32,7 @@ function Header() {
         <a href="#info" onClick={() => setOpen(false)}>Info</a>
         <a href="#models" onClick={() => setOpen(false)}>Models</a>
       </nav>
+      <a className="header-login" href="#login">Sign in <Arrow /></a>
       <a className="header-cta" href="#contact">Let&apos;s talk <Arrow /></a>
       <button className={open ? 'menu-toggle is-open' : 'menu-toggle'} onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open}><span /><span /></button>
     </div>
@@ -113,6 +115,6 @@ function Contact() {
 
 function Footer() { return <footer className="footer"><div className="footer-bricks" aria-hidden="true">{Array.from({ length: 14 }, (_, index) => <span key={index} />)}</div><div className="container footer-top"><Logo /><p>Digital with direction.<br />Built with intent.</p><a className="footer-arrow" href="#top" aria-label="Back to top">↗</a></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Kavro Agency</span><span>Milan / Worldwide</span><div><a href="mailto:kavroagency21@gmail.com">Email</a></div></div></footer> }
 
-function App() { useEffect(() => { const observer = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) entry.target.classList.add('is-visible') }), { threshold: 0.12 }); document.querySelectorAll('.reveal').forEach((el) => observer.observe(el)); return () => observer.disconnect() }, []); return <><Header /><main><Hero /><About /><Services /><Studio /><Process /><Info /><Models /><Contact /></main><Footer /></> }
+function App() { const [hash, setHash] = useState(window.location.hash); useEffect(() => { const observer = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) entry.target.classList.add('is-visible') }), { threshold: 0.12 }); document.querySelectorAll('.reveal').forEach((el) => observer.observe(el)); const onHashChange = () => setHash(window.location.hash); window.addEventListener('hashchange', onHashChange); return () => { observer.disconnect(); window.removeEventListener('hashchange', onHashChange) } }, []); return <><Header /><main><Hero /><About /><Services /><Studio /><Process /><Info /><Models /><Contact /></main><Footer />{hash === '#login' && <GoogleAuth />}{hash === '#admin' && <AdminOverlay />}</> }
 
 createRoot(document.getElementById('root')).render(<StrictMode><App /></StrictMode>)
