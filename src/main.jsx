@@ -249,7 +249,7 @@ function App() {
     const onHashChange = () => setHash(window.location.hash)
     window.addEventListener('hashchange', onHashChange)
     return () => { observer.disconnect(); window.removeEventListener('hashchange', onHashChange) }
-  }, [])
+  }, [hash])
   const overlays = <>{hash === '#login' && <GoogleAuth />}{hash === '#admin' && <><AdminOverlay /><AdminModelsLauncher /></>}{hash === '#admin-models' && <AdminModelsOverlay />}{hash === '#account' && <AccountOverlay />}</>
   if (hash === '#model-directory') return <><Header /><ModelDirectory /><Footer />{overlays}</>
   return <><Header /><main><Hero /><About /><Services /><Studio /><Process /><Info /><Models /><Contact /></main><Footer />{overlays}</>
