@@ -41,10 +41,15 @@ function ModelManager() {
   const [editingId, setEditingId] = useState(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  async function apiRequest(options = {}) {
+    const { data } = await supabase.auth.getSession()
+    const response = await fetch(`/api/models${options.id ? `?id=${encodeURIComponent(options.id)}` : ''}`, { method: options.method || 'GET', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token || ''}` }, body: options.body ? JSON.stringify(options.body) : undefined })
+    const result = await response.json().catch(() => ({}))
+    if (!response.ok) throw new Error(result.error || 'Model manager request failed.')
+    return result
+  }
   async function loadModels() {
-    const { data, error: loadError } = await supabase.from('models').select('*').order('display_order', { ascending: true }).order('created_at', { ascending: false })
-    if (loadError) setError(loadError.message)
-    else setRows(data || [])
+    try { setRows(await apiRequest()) } catch (loadError) { setError(loadError.message) }
   }
   useEffect(() => { loadModels() }, [])
   function updateField(event) { const { name, value, type, checked } = event.target; setForm((current) => ({ ...current, [name]: type === 'checkbox' ? checked : value })) }
@@ -53,12 +58,10 @@ function ModelManager() {
   async function saveModel(event) {
     event.preventDefault(); setSaving(true); setError('')
     const payload = { ...form, age: Number(form.age) || 21, display_order: Number(form.display_order) || 0 }
-    const result = editingId ? await supabase.from('models').update(payload).eq('id', editingId) : await supabase.from('models').insert(payload)
-    if (result.error) setError(result.error.message)
-    else { resetForm(); await loadModels() }
+    try { await apiRequest({ method: editingId ? 'PATCH' : 'POST', id: editingId, body: payload }); resetForm(); await loadModels() } catch (saveError) { setError(saveError.message) }
     setSaving(false)
   }
-  async function removeModel(id) { if (!window.confirm('Remove this model from the roster?')) return; const { error: removeError } = await supabase.from('models').delete().eq('id', id); if (removeError) setError(removeError.message); else loadModels() }
+  async function removeModel(id) { if (!window.confirm('Remove this model from the roster?')) return; try { await apiRequest({ method: 'DELETE', id }); await loadModels() } catch (removeError) { setError(removeError.message) } }
   const fields = [['full_name', 'Full name'], ['age', 'Age'], ['height', 'Height'], ['bust_chest', 'Bust / Chest'], ['waist', 'Waist'], ['hips', 'Hips'], ['shoe_size', 'Shoe size'], ['hair_color', 'Hair color'], ['eye_color', 'Eye color'], ['location', 'Location'], ['languages', 'Languages'], ['categories', 'Modeling categories'], ['experience', 'Experience'], ['photo_url', 'Photo URL'], ['display_order', 'Display order']]
   return <section className="admin-model-manager"><div className="admin-section-head"><div><p className="section-kicker">Kavro / Roster manager</p><h3>{editingId ? 'Edit model.' : 'Add a model.'}</h3></div><span>{rows.length} profiles</span></div><form className="model-admin-form" onSubmit={saveModel}>{fields.map(([name, label]) => <label key={name}>{label}<input name={name} value={form[name]} onChange={updateField} required={['full_name', 'age', 'height', 'location'].includes(name)} /></label>)}<label>Gender<select name="gender" value={form.gender} onChange={updateField}><option>Female</option><option>Male</option><option>Other</option></select></label><label>Active<select name="is_active" value={String(form.is_active)} onChange={(event) => setForm((current) => ({ ...current, is_active: event.target.value === 'true' }))}><option value="true">Visible on site</option><option value="false">Hidden</option></select></label><div className="model-admin-actions"><button className="button button-light" type="submit" disabled={saving}>{saving ? 'Saving...' : editingId ? 'Save changes' : 'Add model'}</button>{editingId && <button className="admin-secondary-button" type="button" onClick={resetForm}>Cancel</button>}</div></form>{error && <p className="auth-error">{error}</p>}<div className="admin-model-list">{rows.length === 0 ? <div className="admin-empty"><span>NO MODELS YET</span><p>Add the first profile above.</p></div> : rows.map((model) => <article className="admin-model-row" key={model.id}><div><span className="admin-date">{model.gender} / {model.age} / {model.is_active ? 'Visible' : 'Hidden'}</span><h4>{model.full_name}</h4><p>{model.categories} · {model.location}</p></div><div><button className="admin-secondary-button" type="button" onClick={() => editModel(model)}>Edit</button><button className="admin-delete-button" type="button" onClick={() => removeModel(model.id)}>Delete</button></div></article>)}</div></section>
 }
@@ -72,7 +75,7 @@ function useAdminAccess() {
       const { data } = await supabase.auth.getSession()
       if (!data.session) return
       const { data: profile } = await supabase.from('profiles').select('role').eq('id', data.session.user.id).single()
-      if (active) setAllowed(profile?.role === 'admin')
+      if (active) setAllowed(profile?.role === 'admin' || data.session.user.email?.toLowerCase() === 'kavroagency21@gmail.com')
     }
     check()
     return () => { active = false }
@@ -109,7 +112,7 @@ export function AdminOverlay() {
       setSession(data.session)
       const { data: profile, error: profileError } = await supabase.from('profiles').select('role').eq('id', data.session.user.id).single()
       if (profileError) setError(profileError.message)
-      if (profile?.role === 'admin') {
+      if (profile?.role === 'admin' || data.session.user.email?.toLowerCase() === 'kavroagency21@gmail.com') {
         setRole('admin')
         const { data: rows, error: rowsError } = await supabase.from('contact_submissions').select('*').order('created_at', { ascending: false })
         if (rowsError) setError(rowsError.message)
