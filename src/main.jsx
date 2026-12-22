@@ -129,7 +129,14 @@ function Process() {
 }
 
 function Models() {
-  return <section className="section models" id="models"><div className="container"><Reveal><a className="models-heading models-heading-link" href="#model-directory"><div><p className="section-kicker">KAVRO / Models</p><h2>Models</h2></div><span className="models-heading-action">Explore roster <Arrow diagonal /></span></a></Reveal><Reveal className="models-preview-grid">{models.slice(0, 3).map((model) => <a className="model-preview-card" href="#model-directory" key={model.id}><div className={`model-photo ${model.visual}`}><span>PORTRAIT / {model.gender.toUpperCase()}</span></div><div className="model-preview-meta"><div><h3>{model.name}</h3><p>{model.categories}</p></div><span>{model.height}</span></div></a>)}</Reveal></div></section>
+  const [activeIndex, setActiveIndex] = useState(0)
+  useEffect(() => {
+    const timer = window.setInterval(() => setActiveIndex((current) => (current + 1) % models.length), 5200)
+    return () => window.clearInterval(timer)
+  }, [])
+  const model = models[activeIndex]
+  function move(step) { setActiveIndex((current) => (current + step + models.length) % models.length) }
+  return <section className="section models" id="models"><div className="container"><Reveal><div className="models-heading"><div><p className="section-kicker">KAVRO / Models</p><h2>Models</h2></div><a className="models-heading-action" href="#model-directory">Full roster <Arrow diagonal /></a></div></Reveal><Reveal className="models-carousel"><div className="models-carousel-photo"><div className={`model-photo ${model.visual}`}><span>PORTRAIT / {model.gender.toUpperCase()}</span></div><div className="models-carousel-controls"><button type="button" onClick={() => move(-1)} aria-label="Previous model">&larr;</button><span>{String(activeIndex + 1).padStart(2, '0')} / {String(models.length).padStart(2, '0')}</span><button type="button" onClick={() => move(1)} aria-label="Next model">&rarr;</button></div></div><div className="models-carousel-copy"><p className="section-kicker">Selected profile</p><h3>{model.name}</h3><p className="models-carousel-role">{model.gender} · {model.age} · {model.categories}</p><div className="models-carousel-specs"><span><b>Height</b>{model.height}</span><span><b>Location</b>{model.location}</span><span><b>Languages</b>{model.languages}</span><span><b>Experience</b>{model.experience}</span></div><div className="models-carousel-actions"><a className="button button-light" href="#contact">Book this model <Arrow /></a><a className="text-link" href="#model-directory">View full profile <Arrow /></a></div></div></Reveal></div></section>
 }
 
 function ModelDirectory() {
