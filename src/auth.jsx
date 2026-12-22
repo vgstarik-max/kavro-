@@ -23,7 +23,7 @@ export function GoogleAuth() {
     }
     setLoading(true)
     setError('')
-    const intent = sessionStorage.getItem('kavro-auth-intent') || 'account'
+    const intent = sessionStorage.getItem('kavro-auth-intent') || (window.location.pathname === '/admin' ? 'admin' : 'account')
     const callbackUrl = intent === 'admin' ? new URL('/admin', window.location.origin) : new URL(`/?auth=${intent === 'contact' ? 'contact' : 'account'}`, window.location.origin)
     const { error: authError } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: callbackUrl.toString() } })
     if (authError) setError(authError.message)
