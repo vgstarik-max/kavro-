@@ -84,8 +84,21 @@ function Services() {
   return <section className="section services" id="services"><div className="container"><Reveal><div className="section-heading"><p className="section-kicker">What we do</p><h2>From first thought<br /><em>to lasting impression.</em></h2></div></Reveal><div className="services-grid">{services.map((service, i) => <Reveal key={service.number} className={service.className}><article className="service-item"><div className="service-top"><span>{service.number}</span><Arrow /></div><h3>{service.title}</h3><p>{service.text}</p><span className="service-rule" /></article></Reveal>)}</div></div></section>
 }
 
+function EuropeMap() {
+  return <div className="europe-map" aria-label="KAVRO works across Europe">
+    <svg viewBox="0 0 620 430" role="img" aria-hidden="true">
+      <path className="europe-map-land" d="M91 116 126 81 170 77 198 52 247 64 276 42 322 54 342 82 386 83 421 109 467 116 492 151 478 180 507 204 489 239 451 243 427 273 394 266 366 292 331 281 300 303 266 286 229 301 197 282 167 291 146 258 113 247 104 216 75 194 84 160Z M294 313 319 332 313 366 287 348Z M347 314 370 332 358 382 337 367Z M421 286 457 296 474 331 450 350 428 327Z" />
+      <path className="europe-map-route" d="M178 142 C250 92 328 112 383 154 S455 220 430 270" />
+      <circle className="europe-map-pulse" cx="383" cy="154" r="7" />
+      <circle className="europe-map-pulse europe-map-pulse-delay" cx="383" cy="154" r="18" />
+    </svg>
+    <span className="europe-map-label europe-map-label-top">ONLINE AGENCY / EUROPE</span>
+    <span className="europe-map-label europe-map-label-bottom">MILAN · KAVRO HQ</span>
+  </div>
+}
+
 function Studio() {
-  return <section className="section studio" id="studio"><div className="container studio-grid"><Reveal><div className="studio-copy"><p className="section-kicker">A new European agency</p><h2>Ideas with<br /><em>direction.</em></h2><p>Born in Milan, working across Europe. Kavro helps ambitious teams turn a clear point of view into digital work people can feel.</p><a className="text-link" href="#contact">Start a conversation <Arrow /></a></div></Reveal><Reveal className="studio-visual"><div className="studio-line line-one" /><div className="studio-line line-two" /><div className="studio-point" /><span className="studio-label studio-label-top">MILAN · 45°28′N</span><span className="studio-label studio-label-bottom">KAVRO / EUROPE</span><span className="studio-label studio-label-center">NEW / NOW</span></Reveal></div></section>
+  return <section className="section studio" id="studio"><div className="container studio-grid"><Reveal><div className="studio-copy"><p className="section-kicker">Online model agency</p><h2>Working across<br /><em>Europe.</em></h2><p>KAVRO connects models, brands and creative teams across Europe through one digital platform. From Milan to every city where new talent and ambitious projects meet.</p><a className="text-link" href="#contact">Start a conversation <Arrow /></a></div></Reveal><Reveal className="studio-visual"><EuropeMap /></Reveal></div></section>
 }
 
 function Info() {
