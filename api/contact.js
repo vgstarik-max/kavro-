@@ -32,6 +32,6 @@ export default async function handler(req, res) {
   const safeEmail = escapeHtml(email)
   const safeMessage = escapeHtml(message).replace(/\r?\n/g, '<br>')
   const delivered = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: process.env.RESEND_FROM || 'Kavro Agency <onboarding@resend.dev>', to: ['kavroagency21@gmail.com'], reply_to: email, subject: `New Kavro inquiry from ${name}`, html: `<h2>New project inquiry</h2><p><strong>Name:</strong> ${safeName}</p><p><strong>Google account:</strong> ${safeEmail}</p><p><strong>Message:</strong></p><p>${safeMessage}</p>` }) })
-  if (!delivered.ok) return res.status(502).json({ error: 'Email delivery failed. Your inquiry may be saved; please try again shortly.' })
+  if (!delivered.ok) { const deliveryError = await delivered.json().catch(() => ({})); return res.status(502).json({ error: `Email delivery failed: ${deliveryError.message || deliveryError.name || 'Resend rejected the request.'}` }) }
   return res.status(200).json({ ok: true })
 }

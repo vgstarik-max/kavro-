@@ -67,7 +67,7 @@
 }
 
 .admin-model-shell {
-  width: min(1180px, calc(100% - 48px));
+  width: min(1480px, calc(100% - 64px));
   margin: 0 auto;
   padding: 55px 0 80px;
 }
@@ -117,7 +117,7 @@
 
 .model-admin-form {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 0 24px;
   margin: 25px 0 35px;
 }
@@ -180,6 +180,14 @@
   gap: 25px;
   padding: 20px 0;
   border-bottom: 1px solid var(--line);
+}
+
+.admin-shell {
+  width: min(1480px, calc(100% - 64px));
+}
+
+.admin-model-manager {
+  width: 100%;
 }
 
 .admin-model-row h4 {
