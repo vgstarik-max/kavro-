@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { AccountOverlay, AdminOverlay, GoogleAuth, GoogleMark } from './auth.jsx'
+import { AccountOverlay, AdminModelsLauncher, AdminModelsOverlay, AdminOverlay, GoogleAuth, GoogleMark } from './auth.jsx'
 import { supabase, supabaseConfigured } from './lib/supabase'
 import './styles.css'
 import './models.css'
@@ -23,12 +23,53 @@ const models = [
   { id: 'ines-larsson', name: 'Ines Larsson', age: 23, gender: 'Female', height: '176 cm', bust: '82 cm', waist: '60 cm', hips: '88 cm', shoe: '38 EU', hair: 'Auburn', eyes: 'Blue', location: 'Sweden / Stockholm', languages: 'English, Swedish, German', categories: 'Fashion, Influencer', experience: 'Beginner', visual: 'model-visual-six' },
 ]
 
+function normalizeModel(row, fallbackIndex = 0) {
+  return {
+    id: row.id || row.slug || `model-${fallbackIndex}`,
+    name: row.full_name || row.name || 'KAVRO Model',
+    age: row.age || 21,
+    gender: row.gender || 'Other',
+    height: row.height || '—',
+    bust: row.bust_chest || row.bust || '—',
+    waist: row.waist || '—',
+    hips: row.hips || '—',
+    shoe: row.shoe_size || row.shoe || '—',
+    hair: row.hair_color || row.hair || '—',
+    eyes: row.eye_color || row.eyes || '—',
+    location: row.location || 'Europe',
+    languages: row.languages || 'English',
+    categories: row.categories || 'Fashion, Commercial',
+    experience: row.experience || 'Beginner',
+    photoUrl: row.photo_url || '',
+    visual: row.visual || `model-visual-${(fallbackIndex % 6) + 1}`,
+  }
+}
+
+function useModelRoster() {
+  const [roster, setRoster] = useState(models)
+  useEffect(() => {
+    if (!supabaseConfigured) return undefined
+    let active = true
+    supabase.from('models').select('*').eq('is_active', true).order('display_order', { ascending: true }).then(({ data }) => {
+      if (active && data?.length) setRoster(data.map(normalizeModel))
+    })
+    return () => { active = false }
+  }, [])
+  return roster
+}
+
+function modelPhotoStyle(model) {
+  if (!model.photoUrl) return undefined
+  const safeUrl = String(model.photoUrl).replace(/"/g, '%22')
+  return { backgroundImage: `linear-gradient(160deg, rgba(16, 22, 16, .08), rgba(8, 12, 9, .72)), url("${safeUrl}")` }
+}
+
 function Arrow({ diagonal = false }) {
   return <span className={diagonal ? 'arrow arrow-diagonal' : 'arrow'}>↗</span>
 }
 
 function Logo() {
-  return <a className="logo" href="#top" aria-label="Kavro Agency home"><img className="site-logo" src="/kavro-logo.png" alt="KAVRO Agency" /></a>
+  return <a className="logo" href="#top" aria-label="Kavro Agency home"><img className="site-logo" src="/kavro-logo.svg" alt="KAVRO Agency" /></a>
 }
 
 function Header() {
@@ -129,27 +170,29 @@ function Process() {
 }
 
 function Models() {
+  const roster = useModelRoster()
   const [activeIndex, setActiveIndex] = useState(0)
   useEffect(() => {
-    const timer = window.setInterval(() => setActiveIndex((current) => (current + 1) % models.length), 5200)
+    const timer = window.setInterval(() => setActiveIndex((current) => (current + 1) % roster.length), 5200)
     return () => window.clearInterval(timer)
-  }, [])
-  const model = models[activeIndex]
-  function move(step) { setActiveIndex((current) => (current + step + models.length) % models.length) }
-  return <section className="section models" id="models"><div className="container"><Reveal><div className="models-heading"><div><p className="section-kicker">KAVRO / Models</p><h2>Models</h2></div><a className="models-heading-action" href="#model-directory">Full roster <Arrow diagonal /></a></div></Reveal><Reveal className="models-carousel"><div className="models-carousel-photo"><div className={`model-photo ${model.visual}`}><span>PORTRAIT / {model.gender.toUpperCase()}</span></div><div className="models-carousel-controls"><button type="button" onClick={() => move(-1)} aria-label="Previous model">&larr;</button><span>{String(activeIndex + 1).padStart(2, '0')} / {String(models.length).padStart(2, '0')}</span><button type="button" onClick={() => move(1)} aria-label="Next model">&rarr;</button></div></div><div className="models-carousel-copy"><p className="section-kicker">Selected profile</p><h3>{model.name}</h3><p className="models-carousel-role">{model.gender} · {model.age} · {model.categories}</p><div className="models-carousel-specs"><span><b>Full Name</b>{model.name}</span><span><b>Age / Gender</b>{model.age} · {model.gender}</span><span><b>Height</b>{model.height}</span><span><b>Bust / Chest</b>{model.bust}</span><span><b>Waist / Hips</b>{model.waist} · {model.hips}</span><span><b>Location</b>{model.location}</span><span><b>Languages</b>{model.languages}</span><span><b>Experience</b>{model.experience}</span></div><div className="models-carousel-actions"><a className="button button-light" href="#contact">Book this model <Arrow /></a><a className="text-link" href="#model-directory">View full profile <Arrow /></a><a className="text-link become-model-link" href="#contact">Become the first model <Arrow /></a></div></div></Reveal></div></section>
+  }, [roster.length])
+  const model = roster[activeIndex % roster.length]
+  function move(step) { setActiveIndex((current) => (current + step + roster.length) % roster.length) }
+  return <section className="section models" id="models"><div className="container"><Reveal><div className="models-heading"><div><p className="section-kicker">KAVRO / Models</p><h2>Models</h2></div><a className="models-heading-action" href="#model-directory">Full roster <Arrow diagonal /></a></div></Reveal><Reveal className="models-carousel"><div className="models-carousel-photo"><div className={`model-photo ${model.visual}`} style={modelPhotoStyle(model)}><span>PORTRAIT / {model.gender.toUpperCase()}</span></div><div className="models-carousel-controls"><button type="button" onClick={() => move(-1)} aria-label="Previous model">&larr;</button><span>{String((activeIndex % roster.length) + 1).padStart(2, '0')} / {String(roster.length).padStart(2, '0')}</span><button type="button" onClick={() => move(1)} aria-label="Next model">&rarr;</button></div></div><div className="models-carousel-copy"><img className="model-kavro-mark" src="/kavro-logo.svg" alt="KAVRO" /><p className="section-kicker">Selected profile</p><h3>{model.name}</h3><p className="models-carousel-role">{model.gender} · {model.age} · {model.categories}</p><div className="models-carousel-specs"><span><b>Full Name</b>{model.name}</span><span><b>Age / Gender</b>{model.age} · {model.gender}</span><span><b>Height</b>{model.height}</span><span><b>Bust / Chest</b>{model.bust}</span><span><b>Waist / Hips</b>{model.waist} · {model.hips}</span><span><b>Location</b>{model.location}</span><span><b>Languages</b>{model.languages}</span><span><b>Experience</b>{model.experience}</span></div><div className="models-carousel-actions"><a className="button button-light" href="#contact">Book this model <Arrow /></a><a className="text-link" href="#model-directory">View full profile <Arrow /></a><a className="text-link become-model-link" href="#contact">Become the first model <Arrow /></a></div></div></Reveal></div></section>
 }
 
 function ModelDirectory() {
+  const roster = useModelRoster()
   const [category, setCategory] = useState('All')
   const [selected, setSelected] = useState(null)
-  const visibleModels = category === 'All' ? models : models.filter((model) => model.gender === category)
+  const visibleModels = category === 'All' ? roster : roster.filter((model) => model.gender === category)
   const activeModel = selected || visibleModels[0]
-  return <main className="models-directory"><div className="container"><div className="directory-top"><a className="text-link" href="#models"><Arrow /> Back to KAVRO</a><span className="section-kicker">KAVRO / Model roster</span></div><div className="directory-heading"><div><p className="section-kicker">Available talent</p><h1>Models<br /><em>with presence.</em></h1></div><p>Explore the KAVRO roster. Select a profile to review measurements, experience and the categories they are ready for.</p></div><div className="model-filters" role="tablist" aria-label="Filter models by gender">{['All', 'Female', 'Male'].map((item) => <button className={category === item ? 'is-active' : ''} key={item} onClick={() => { setCategory(item); setSelected(null) }} role="tab" aria-selected={category === item}>{item}</button>)}</div><div className="directory-layout"><div className="directory-grid">{visibleModels.map((model) => <button className={activeModel?.id === model.id ? 'directory-card is-selected' : 'directory-card'} key={model.id} onClick={() => setSelected(model)}><div className={`model-photo ${model.visual}`}><span>VIEW PROFILE</span></div><div className="directory-card-meta"><h2>{model.name}</h2><p>{model.gender} · {model.age}</p></div></button>)}</div>{activeModel && <ModelDetails model={activeModel} />}</div></div></main>
+  return <main className="models-directory"><div className="container"><div className="directory-top"><a className="text-link" href="#models"><Arrow /> Back to KAVRO</a><span className="section-kicker">KAVRO / Model roster</span></div><div className="directory-heading"><div><p className="section-kicker">Available talent</p><h1>Models<br /><em>with presence.</em></h1></div><p>Explore the KAVRO roster. Select a profile to review measurements, experience and the categories they are ready for.</p></div><div className="model-filters" role="tablist" aria-label="Filter models by gender">{['All', 'Female', 'Male'].map((item) => <button className={category === item ? 'is-active' : ''} key={item} onClick={() => { setCategory(item); setSelected(null) }} role="tab" aria-selected={category === item}>{item}</button>)}</div><div className="directory-layout"><div className="directory-grid">{visibleModels.map((model) => <button className={activeModel?.id === model.id ? 'directory-card is-selected' : 'directory-card'} key={model.id} onClick={() => setSelected(model)}><div className={`model-photo ${model.visual}`} style={modelPhotoStyle(model)}><span>VIEW PROFILE</span></div><div className="directory-card-meta"><h2>{model.name}</h2><p>{model.gender} · {model.age}</p></div></button>)}</div>{activeModel && <ModelDetails model={activeModel} />}</div></div></main>
 }
 
 function ModelDetails({ model }) {
   const details = [['Full Name', model.name], ['Age', model.age], ['Gender', model.gender], ['Height', model.height], ['Bust / Chest', model.bust], ['Waist', model.waist], ['Hips', model.hips], ['Shoe Size', model.shoe], ['Hair Color', model.hair], ['Eye Color', model.eyes], ['Location', model.location], ['Languages', model.languages], ['Modeling Categories', model.categories], ['Experience', model.experience]]
-  return <aside className="model-details"><div className={`model-details-image model-photo ${model.visual}`}><span>{model.name.toUpperCase()}</span></div><div className="model-details-head"><div><p className="section-kicker">Selected profile</p><h2>{model.name}</h2></div><span>{model.gender} / {model.age}</span></div><dl>{details.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl><a className="button button-light" href="#contact">Book this model <Arrow /></a></aside>
+  return <aside className="model-details"><div className={`model-details-image model-photo ${model.visual}`} style={modelPhotoStyle(model)}><span>{model.name.toUpperCase()}</span></div><div className="model-details-head"><div><img className="model-kavro-mark" src="/kavro-logo.svg" alt="KAVRO" /><p className="section-kicker">Selected profile</p><h2>{model.name}</h2></div><span>{model.gender} / {model.age}</span></div><dl>{details.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl><a className="button button-light" href="#contact">Book this model <Arrow /></a></aside>
 }
 
 function Contact() {
@@ -207,7 +250,7 @@ function App() {
     window.addEventListener('hashchange', onHashChange)
     return () => { observer.disconnect(); window.removeEventListener('hashchange', onHashChange) }
   }, [])
-  const overlays = <>{hash === '#login' && <GoogleAuth />}{hash === '#admin' && <AdminOverlay />}{hash === '#account' && <AccountOverlay />}</>
+  const overlays = <>{hash === '#login' && <GoogleAuth />}{hash === '#admin' && <><AdminOverlay /><AdminModelsLauncher /></>}{hash === '#admin-models' && <AdminModelsOverlay />}{hash === '#account' && <AccountOverlay />}</>
   if (hash === '#model-directory') return <><Header /><ModelDirectory /><Footer />{overlays}</>
   return <><Header /><main><Hero /><About /><Services /><Studio /><Process /><Info /><Models /><Contact /></main><Footer />{overlays}</>
 }

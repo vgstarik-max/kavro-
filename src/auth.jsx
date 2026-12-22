@@ -33,6 +33,65 @@ export function GoogleAuth() {
   return <div className="auth-overlay"><div className="auth-card"><button className="auth-close" onClick={closeOverlay} aria-label="Close">×</button><p className="section-kicker">Kavro access</p><h2>Enter the<br /><em>studio.</em></h2><p>Sign in with Google to access your Kavro account. New users are registered automatically.</p><button className="google-button" onClick={signIn} disabled={loading}><GoogleMark />{loading ? 'Connecting…' : 'Continue with Google'} <span>↗</span></button>{error && <p className="auth-error">{error}</p>}<span className="auth-note">Secure access powered by Supabase Auth</span></div></div>
 }
 
+const emptyModelForm = { full_name: '', age: '21', gender: 'Female', height: '', bust_chest: '', waist: '', hips: '', shoe_size: '', hair_color: '', eye_color: '', location: '', languages: 'English', categories: 'Fashion, Commercial', experience: 'Beginner', photo_url: '', display_order: '0', is_active: true }
+
+function ModelManager() {
+  const [rows, setRows] = useState([])
+  const [form, setForm] = useState(emptyModelForm)
+  const [editingId, setEditingId] = useState(null)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  async function loadModels() {
+    const { data, error: loadError } = await supabase.from('models').select('*').order('display_order', { ascending: true }).order('created_at', { ascending: false })
+    if (loadError) setError(loadError.message)
+    else setRows(data || [])
+  }
+  useEffect(() => { loadModels() }, [])
+  function updateField(event) { const { name, value, type, checked } = event.target; setForm((current) => ({ ...current, [name]: type === 'checkbox' ? checked : value })) }
+  function editModel(model) { setEditingId(model.id); setForm({ ...emptyModelForm, ...model, age: String(model.age || 21), display_order: String(model.display_order || 0), is_active: model.is_active !== false }); window.scrollTo({ top: 0, behavior: 'smooth' }) }
+  function resetForm() { setEditingId(null); setForm(emptyModelForm); setError('') }
+  async function saveModel(event) {
+    event.preventDefault(); setSaving(true); setError('')
+    const payload = { ...form, age: Number(form.age) || 21, display_order: Number(form.display_order) || 0 }
+    const result = editingId ? await supabase.from('models').update(payload).eq('id', editingId) : await supabase.from('models').insert(payload)
+    if (result.error) setError(result.error.message)
+    else { resetForm(); await loadModels() }
+    setSaving(false)
+  }
+  async function removeModel(id) { if (!window.confirm('Remove this model from the roster?')) return; const { error: removeError } = await supabase.from('models').delete().eq('id', id); if (removeError) setError(removeError.message); else loadModels() }
+  const fields = [['full_name', 'Full name'], ['age', 'Age'], ['height', 'Height'], ['bust_chest', 'Bust / Chest'], ['waist', 'Waist'], ['hips', 'Hips'], ['shoe_size', 'Shoe size'], ['hair_color', 'Hair color'], ['eye_color', 'Eye color'], ['location', 'Location'], ['languages', 'Languages'], ['categories', 'Modeling categories'], ['experience', 'Experience'], ['photo_url', 'Photo URL'], ['display_order', 'Display order']]
+  return <section className="admin-model-manager"><div className="admin-section-head"><div><p className="section-kicker">Kavro / Roster manager</p><h3>{editingId ? 'Edit model.' : 'Add a model.'}</h3></div><span>{rows.length} profiles</span></div><form className="model-admin-form" onSubmit={saveModel}>{fields.map(([name, label]) => <label key={name}>{label}<input name={name} value={form[name]} onChange={updateField} required={['full_name', 'age', 'height', 'location'].includes(name)} /></label>)}<label>Gender<select name="gender" value={form.gender} onChange={updateField}><option>Female</option><option>Male</option><option>Other</option></select></label><label>Active<select name="is_active" value={String(form.is_active)} onChange={(event) => setForm((current) => ({ ...current, is_active: event.target.value === 'true' }))}><option value="true">Visible on site</option><option value="false">Hidden</option></select></label><div className="model-admin-actions"><button className="button button-light" type="submit" disabled={saving}>{saving ? 'Saving...' : editingId ? 'Save changes' : 'Add model'}</button>{editingId && <button className="admin-secondary-button" type="button" onClick={resetForm}>Cancel</button>}</div></form>{error && <p className="auth-error">{error}</p>}<div className="admin-model-list">{rows.length === 0 ? <div className="admin-empty"><span>NO MODELS YET</span><p>Add the first profile above.</p></div> : rows.map((model) => <article className="admin-model-row" key={model.id}><div><span className="admin-date">{model.gender} / {model.age} / {model.is_active ? 'Visible' : 'Hidden'}</span><h4>{model.full_name}</h4><p>{model.categories} · {model.location}</p></div><div><button className="admin-secondary-button" type="button" onClick={() => editModel(model)}>Edit</button><button className="admin-delete-button" type="button" onClick={() => removeModel(model.id)}>Delete</button></div></article>)}</div></section>
+}
+
+function useAdminAccess() {
+  const [allowed, setAllowed] = useState(false)
+  useEffect(() => {
+    let active = true
+    async function check() {
+      if (!supabaseConfigured) return
+      const { data } = await supabase.auth.getSession()
+      if (!data.session) return
+      const { data: profile } = await supabase.from('profiles').select('role').eq('id', data.session.user.id).single()
+      if (active) setAllowed(profile?.role === 'admin')
+    }
+    check()
+    return () => { active = false }
+  }, [])
+  return allowed
+}
+
+export function AdminModelsLauncher() {
+  const allowed = useAdminAccess()
+  if (!allowed) return null
+  return <a className="admin-model-launcher" href="#admin-models">Manage models <span>↗</span></a>
+}
+
+export function AdminModelsOverlay() {
+  const allowed = useAdminAccess()
+  if (!allowed) return <GoogleAuth />
+  return <div className="admin-overlay"><div className="admin-model-shell"><div className="admin-model-shell-head"><div><p className="section-kicker">Kavro / Admin</p><h2>Model <em>manager.</em></h2></div><a className="auth-close" href="#admin" aria-label="Back to inbox">×</a></div><ModelManager /></div></div>
+}
+
 export function AdminOverlay() {
   const [session, setSession] = useState(null)
   const [role, setRole] = useState(null)
