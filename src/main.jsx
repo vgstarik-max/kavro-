@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { AccountOverlay, AdminOverlay, GoogleAuth, GoogleMark } from './auth.jsx'
 import { supabase, supabaseConfigured } from './lib/supabase'
 import './styles.css'
+import './models.css'
 
 const services = [
   { number: '01', title: 'Fashion & Editorial', text: 'Fashion photography, magazine editorials, designer collections and creative photoshoots.', className: 'service-feature' },
@@ -11,6 +12,15 @@ const services = [
   { number: '04', title: 'E-commerce & Catalog', text: 'Product photography, online store catalogs, clothing presentations and e-commerce content.' },
   { number: '05', title: 'Runway & Events', text: 'Runway shows, fashion presentations, brand events and promotional appearances.' },
   { number: '06', title: 'Influencer & Social Media', text: 'Brand collaborations, sponsored content, social media campaigns and ambassador partnerships.' },
+]
+
+const models = [
+  { id: 'luca-rossi', name: 'Luca Rossi', age: 24, gender: 'Male', height: '185 cm', bust: '96 cm', waist: '78 cm', hips: '94 cm', shoe: '43 EU', hair: 'Brown', eyes: 'Blue', location: 'Italy / Milan', languages: 'English, Italian, German', categories: 'Fashion, Commercial', experience: 'Experienced', visual: 'model-visual-one' },
+  { id: 'mila-hart', name: 'Mila Hart', age: 22, gender: 'Female', height: '178 cm', bust: '84 cm', waist: '61 cm', hips: '89 cm', shoe: '39 EU', hair: 'Blonde', eyes: 'Green', location: 'Germany / Berlin', languages: 'English, German', categories: 'Editorial, Fashion', experience: 'Beginner', visual: 'model-visual-two' },
+  { id: 'noah-klein', name: 'Noah Klein', age: 27, gender: 'Male', height: '188 cm', bust: '101 cm', waist: '82 cm', hips: '98 cm', shoe: '44 EU', hair: 'Dark Brown', eyes: 'Brown', location: 'France / Paris', languages: 'English, French, German', categories: 'Commercial, Runway', experience: 'Experienced', visual: 'model-visual-three' },
+  { id: 'elena-moreau', name: 'Elena Moreau', age: 25, gender: 'Female', height: '180 cm', bust: '86 cm', waist: '63 cm', hips: '91 cm', shoe: '40 EU', hair: 'Dark Brown', eyes: 'Hazel', location: 'Spain / Barcelona', languages: 'English, Spanish, French', categories: 'Commercial, E-commerce', experience: 'Experienced', visual: 'model-visual-four' },
+  { id: 'theo-meyer', name: 'Theo Meyer', age: 21, gender: 'Male', height: '183 cm', bust: '94 cm', waist: '76 cm', hips: '92 cm', shoe: '42 EU', hair: 'Light Brown', eyes: 'Grey', location: 'Austria / Vienna', languages: 'English, German', categories: 'Editorial, E-commerce', experience: 'Beginner', visual: 'model-visual-five' },
+  { id: 'ines-larsson', name: 'Ines Larsson', age: 23, gender: 'Female', height: '176 cm', bust: '82 cm', waist: '60 cm', hips: '88 cm', shoe: '38 EU', hair: 'Auburn', eyes: 'Blue', location: 'Sweden / Stockholm', languages: 'English, Swedish, German', categories: 'Fashion, Influencer', experience: 'Beginner', visual: 'model-visual-six' },
 ]
 
 function Arrow({ diagonal = false }) {
@@ -119,7 +129,20 @@ function Process() {
 }
 
 function Models() {
-  return <section className="section models" id="models"><div className="container"><Reveal><div className="models-heading"><p className="section-kicker">Models</p><h2>The space is ready.<br /><em>Become the first model.</em></h2></div></Reveal><Reveal className="models-empty"><div className="empty-frame"><span>MODEL ARCHIVE</span><i>+</i><span>BECOME THE FIRST MODEL</span></div></Reveal></div></section>
+  return <section className="section models" id="models"><div className="container"><Reveal><a className="models-heading models-heading-link" href="#model-directory"><div><p className="section-kicker">KAVRO / Models</p><h2>Models</h2></div><span className="models-heading-action">Explore roster <Arrow diagonal /></span></a></Reveal><Reveal className="models-preview-grid">{models.slice(0, 3).map((model) => <a className="model-preview-card" href="#model-directory" key={model.id}><div className={`model-photo ${model.visual}`}><span>PORTRAIT / {model.gender.toUpperCase()}</span></div><div className="model-preview-meta"><div><h3>{model.name}</h3><p>{model.categories}</p></div><span>{model.height}</span></div></a>)}</Reveal></div></section>
+}
+
+function ModelDirectory() {
+  const [category, setCategory] = useState('All')
+  const [selected, setSelected] = useState(null)
+  const visibleModels = category === 'All' ? models : models.filter((model) => model.gender === category)
+  const activeModel = selected || visibleModels[0]
+  return <main className="models-directory"><div className="container"><div className="directory-top"><a className="text-link" href="#models"><Arrow /> Back to KAVRO</a><span className="section-kicker">KAVRO / Model roster</span></div><div className="directory-heading"><div><p className="section-kicker">Available talent</p><h1>Models<br /><em>with presence.</em></h1></div><p>Explore the KAVRO roster. Select a profile to review measurements, experience and the categories they are ready for.</p></div><div className="model-filters" role="tablist" aria-label="Filter models by gender">{['All', 'Female', 'Male'].map((item) => <button className={category === item ? 'is-active' : ''} key={item} onClick={() => { setCategory(item); setSelected(null) }} role="tab" aria-selected={category === item}>{item}</button>)}</div><div className="directory-layout"><div className="directory-grid">{visibleModels.map((model) => <button className={activeModel?.id === model.id ? 'directory-card is-selected' : 'directory-card'} key={model.id} onClick={() => setSelected(model)}><div className={`model-photo ${model.visual}`}><span>VIEW PROFILE</span></div><div className="directory-card-meta"><h2>{model.name}</h2><p>{model.gender} · {model.age}</p></div></button>)}</div>{activeModel && <ModelDetails model={activeModel} />}</div></div></main>
+}
+
+function ModelDetails({ model }) {
+  const details = [['Full Name', model.name], ['Age', model.age], ['Gender', model.gender], ['Height', model.height], ['Bust / Chest', model.bust], ['Waist', model.waist], ['Hips', model.hips], ['Shoe Size', model.shoe], ['Hair Color', model.hair], ['Eye Color', model.eyes], ['Location', model.location], ['Languages', model.languages], ['Modeling Categories', model.categories], ['Experience', model.experience]]
+  return <aside className="model-details"><div className={`model-details-image model-photo ${model.visual}`}><span>{model.name.toUpperCase()}</span></div><div className="model-details-head"><div><p className="section-kicker">Selected profile</p><h2>{model.name}</h2></div><span>{model.gender} / {model.age}</span></div><dl>{details.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl><a className="button button-light" href="#contact">Book this model <Arrow /></a></aside>
 }
 
 function Contact() {
@@ -164,6 +187,22 @@ function Contact() {
 
 function Footer() { return <footer className="footer"><div className="footer-bricks" aria-hidden="true">{Array.from({ length: 14 }, (_, index) => <span key={index} />)}</div><div className="container footer-top"><Logo /><p>Digital with direction.<br />Built with intent.</p><a className="footer-arrow" href="#top" aria-label="Back to top">↗</a></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Kavro Agency</span><span>Europe / Worldwide</span><div><a href="mailto:kavroagency21@gmail.com">Email</a></div></div></footer> }
 
-function App() { const params = new URLSearchParams(window.location.search); const authReturn = params.get('auth'); const initialView = window.location.pathname === '/admin' || authReturn === 'admin' ? '#admin' : authReturn === 'contact' ? '#contact' : authReturn === 'account' ? '#account' : window.location.hash; const [hash, setHash] = useState(initialView); useEffect(() => { const observer = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) entry.target.classList.add('is-visible') }), { threshold: 0.12 }); document.querySelectorAll('.reveal').forEach((el) => observer.observe(el)); if (authReturn === 'contact') { document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }); sessionStorage.removeItem('kavro-auth-intent') } else if (authReturn === 'account') sessionStorage.removeItem('kavro-auth-intent'); const onHashChange = () => setHash(window.location.hash); window.addEventListener('hashchange', onHashChange); return () => { observer.disconnect(); window.removeEventListener('hashchange', onHashChange) } }, []); return <><Header /><main><Hero /><About /><Services /><Studio /><Process /><Info /><Models /><Contact /></main><Footer />{hash === '#login' && <GoogleAuth />}{hash === '#admin' && <AdminOverlay />}{hash === '#account' && <AccountOverlay />}</> }
+function App() {
+  const params = new URLSearchParams(window.location.search)
+  const authReturn = params.get('auth')
+  const initialView = window.location.pathname === '/admin' || authReturn === 'admin' ? '#admin' : authReturn === 'contact' ? '#contact' : authReturn === 'account' ? '#account' : window.location.hash
+  const [hash, setHash] = useState(initialView)
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) entry.target.classList.add('is-visible') }), { threshold: 0.12 })
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el))
+    if (authReturn === 'contact') { document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }); sessionStorage.removeItem('kavro-auth-intent') } else if (authReturn === 'account') sessionStorage.removeItem('kavro-auth-intent')
+    const onHashChange = () => setHash(window.location.hash)
+    window.addEventListener('hashchange', onHashChange)
+    return () => { observer.disconnect(); window.removeEventListener('hashchange', onHashChange) }
+  }, [])
+  const overlays = <>{hash === '#login' && <GoogleAuth />}{hash === '#admin' && <AdminOverlay />}{hash === '#account' && <AccountOverlay />}</>
+  if (hash === '#model-directory') return <><Header /><ModelDirectory /><Footer />{overlays}</>
+  return <><Header /><main><Hero /><About /><Services /><Studio /><Process /><Info /><Models /><Contact /></main><Footer />{overlays}</>
+}
 
 createRoot(document.getElementById('root')).render(<StrictMode><App /></StrictMode>)
