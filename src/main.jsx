@@ -5,12 +5,12 @@ import { supabase, supabaseConfigured } from './lib/supabase'
 import './styles.css'
 
 const services = [
-  { number: '01', title: 'Web Development', text: 'Digital products with a sharp point of view — fast, considered and built to last.', className: 'service-feature' },
-  { number: '02', title: 'UI/UX Design', text: 'Interfaces that make complex things feel clear, natural and worth returning to.' },
-  { number: '03', title: 'Branding', text: 'Distinct visual systems that turn a good idea into a brand people remember.' },
-  { number: '04', title: 'SEO Optimization', text: 'Technical foundations and content direction that put your best work in front of people.' },
-  { number: '05', title: 'Digital Marketing', text: 'Campaigns with a human pulse, built around the audiences who matter most.' },
-  { number: '06', title: 'Custom Solutions', text: 'The right answer when the usual answer does not fit your ambition.' },
+  { number: '01', title: 'Fashion & Editorial', text: 'Fashion photography, magazine editorials, designer collections and creative photoshoots.', className: 'service-feature' },
+  { number: '02', title: 'Commercial Modeling', text: 'Modeling for brands, product advertising, lifestyle campaigns and promotional materials.' },
+  { number: '03', title: 'Advertising Campaigns', text: 'Models for digital, print and outdoor advertising campaigns across various industries.' },
+  { number: '04', title: 'E-commerce & Catalog', text: 'Product photography, online store catalogs, clothing presentations and e-commerce content.' },
+  { number: '05', title: 'Runway & Events', text: 'Runway shows, fashion presentations, brand events and promotional appearances.' },
+  { number: '06', title: 'Influencer & Social Media', text: 'Brand collaborations, sponsored content, social media campaigns and ambassador partnerships.' },
 ]
 
 function Arrow({ diagonal = false }) {
