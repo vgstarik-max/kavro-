@@ -69,7 +69,8 @@ function Arrow({ diagonal = false }) {
 }
 
 function Logo() {
-  return <a className="logo" href="#top" aria-label="Kavro Agency home"><img className="site-logo" src="/kavro-logo.svg" alt="KAVRO Agency" /></a>
+  function goHome(event) { event.preventDefault(); if (window.location.hash === '#model-directory') window.location.hash = ''; else { window.location.hash = 'top'; window.scrollTo({ top: 0, behavior: 'smooth' }) } }
+  return <a className="logo" href="#top" onClick={goHome} aria-label="Kavro Agency home"><img className="site-logo" src="/kavro-logo.svg" alt="KAVRO Agency" /></a>
 }
 
 function Header() {
@@ -235,7 +236,13 @@ function Contact() {
   return <section className="section contact" id="contact"><div className="container contact-grid"><Reveal><div className="contact-intro"><p className="section-kicker">Have a good one?</p><h2>Let&apos;s make<br /><em>it matter.</em></h2><p>Send us a note. Sign in with Google first so we can reply to your account email.</p><a href="mailto:kavroagency21@gmail.com" className="contact-email">kavroagency21@gmail.com <Arrow /></a></div></Reveal><Reveal><form className="contact-form" onSubmit={submit} noValidate><div className="signed-in-line">{session ? <><span className="signed-dot" /> Sending as <strong>{session.user.email}</strong></> : <><GoogleMark /> <span>Google sign-in required to send a message</span></>}</div><label>Name<input name="name" type="text" placeholder="Your name" value={name} onChange={(event) => setName(event.target.value)} /></label><label>What can we help with?<textarea name="message" rows="4" placeholder="A few words about the project, timeline or ambition..." value={message} onChange={(event) => setMessage(event.target.value)} /></label><div className="form-bottom"><span>{status === 'success' ? 'Thank you — your message has been sent.' : status === 'loading' ? 'Sending your note…' : session ? `Reply will go to ${session.user.email}` : 'You will continue with Google before sending.'}</span><button className="button button-light" type="submit" disabled={status === 'loading'}>{status === 'loading' ? 'Sending' : session ? 'Send inquiry' : 'Sign in & send'} <Arrow /></button></div>{error && <p className="form-error" role="alert">{error}</p>}</form></Reveal></div></section>
 }
 
-function Footer() { return <footer className="footer"><div className="footer-bricks" aria-hidden="true">{Array.from({ length: 14 }, (_, index) => <span key={index} />)}</div><div className="container footer-top"><Logo /><p>Digital with direction.<br />Built with intent.</p><a className="footer-arrow" href="#top" aria-label="Back to top">↗</a></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Kavro Agency</span><span>Europe / Worldwide</span><div><a href="mailto:kavroagency21@gmail.com">Email</a></div></div></footer> }
+function FooterEmail() {
+  const [copied, setCopied] = useState(false)
+  async function copyEmail(event) { event.preventDefault(); try { await navigator.clipboard.writeText('kavroagency21@gmail.com'); setCopied(true); window.setTimeout(() => setCopied(false), 1800) } catch { window.location.hash = 'contact' } }
+  return <button className="footer-email" type="button" onClick={copyEmail}>{copied ? 'Copied' : 'Email'}</button>
+}
+
+function Footer() { return <footer className="footer"><div className="footer-bricks" aria-hidden="true">{Array.from({ length: 14 }, (_, index) => <span key={index} />)}</div><div className="container footer-top"><Logo /><p>Digital with direction.<br />Built with intent.</p><a className="footer-arrow" href="#top" aria-label="Back to top">↗</a></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Kavro Agency</span><span>Europe / Worldwide</span><div><FooterEmail /></div></div></footer> }
 
 function App() {
   const params = new URLSearchParams(window.location.search)

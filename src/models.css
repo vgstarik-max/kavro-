@@ -35,6 +35,21 @@
   color: var(--accent);
 }
 
+.footer-email {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.footer-email:hover {
+  color: var(--text);
+}
+
 .model-kavro-mark {
   display: block;
   width: 112px;
