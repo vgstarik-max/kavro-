@@ -6,13 +6,17 @@ function json(res, status, body) {
 
 async function getAdminUser(req) {
   const token = req.headers.authorization?.match(/^Bearer\s+(.+)$/i)?.[1]
-  const supabaseUrl = process.env.SUPABASE_URL
-  const anonKey = process.env.SUPABASE_ANON_KEY
+  const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
+  const anonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY
   if (!token || !supabaseUrl || !anonKey) return null
   const response = await fetch(`${supabaseUrl}/auth/v1/user`, { headers: { apikey: anonKey, Authorization: `Bearer ${token}` } })
   if (!response.ok) return null
   const user = await response.json()
-  return user.email?.toLowerCase() === ADMIN_EMAIL ? user : null
+  if (user.email?.toLowerCase() === ADMIN_EMAIL) return user
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return null
+  const profileResponse = await fetch(`${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=role`, { headers: { apikey: process.env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}` } })
+  const profiles = await profileResponse.json().catch(() => [])
+  return profiles[0]?.role === 'admin' ? user : null
 }
 
 function serviceConfig() {
@@ -30,7 +34,7 @@ function cleanModel(body) {
 
 export default async function handler(req, res) {
   const user = await getAdminUser(req)
-  if (!user) return json(res, 403, { error: 'Only the KAVRO admin account can manage models.' })
+  if (!user) return json(res, 403, { error: 'Admin access requires a valid Google session for kavroagency21@gmail.com and the server-side Supabase variables.' })
   const { url, key } = serviceConfig()
   if (!url || !key) return json(res, 503, { error: 'Server Supabase service-role configuration is missing.' })
   const id = req.query?.id
