@@ -27,4 +27,6 @@ The contact form posts to `/api/contact`. Copy `.env.example` to `.env`, add a R
 
 Google sign-in creates a member profile automatically. The `kavroagency21@gmail.com` account is promoted to admin by the database trigger and can open `/admin`.
 
-For the Google OAuth callback, use `https://YOUR_DOMAIN/admin` as the Supabase redirect URL. Google Cloud's authorized redirect URI remains `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback`.
+For Google OAuth, add `https://YOUR_DOMAIN/admin`, `https://YOUR_DOMAIN/?auth=account`, and `https://YOUR_DOMAIN/?auth=contact` to Supabase's redirect allow-list. Google Cloud's authorized redirect URI remains `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback`.
+
+Contact messages require an authenticated Supabase session. The browser sends the session access token; the API verifies it with Supabase Auth and uses the verified account email as `reply_to`. The form never accepts a sender email from the browser.

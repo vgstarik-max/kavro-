@@ -1,28 +1,68 @@
 import { createServer } from 'node:http'
-import { readFile, stat } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { extname, join, normalize } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
 const port = Number(process.env.PORT || 4173)
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' }
+const json = (res, status, body) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(body)) }
 
-async function sendMail(data) {
-  if (!process.env.RESEND_API_KEY) return false
-  const response = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: process.env.RESEND_FROM || 'Kavro Agency <onboarding@resend.dev>', to: ['kavroagency21@gmail.com'], reply_to: data.email, subject: `New Kavro inquiry from ${data.name}`, html: `<h2>New project inquiry</h2><p><strong>Name:</strong> ${data.name}</p><p><strong>Email:</strong> ${data.email}</p><p><strong>Message:</strong></p><p>${data.message.replaceAll('\n', '<br>')}</p>` }) })
-  return response.ok
+function escapeHtml(value) {
+  return value.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character])
 }
 
-async function saveInquiry(data) {
-  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return true
-  const response = await fetch(`${process.env.SUPABASE_URL}/rest/v1/contact_submissions`, { method: 'POST', headers: { apikey: process.env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ name: data.name, email: data.email, message: data.message }) })
-  return response.ok
+async function handleContact(req, res) {
+  if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed.' })
+  const token = req.headers.authorization?.match(/^Bearer\s+(.+)$/i)?.[1]
+  if (!token) return json(res, 401, { error: 'Sign in with Google before sending a message.' })
+  const { SUPABASE_URL: supabaseUrl, SUPABASE_ANON_KEY: anonKey } = process.env
+  if (!supabaseUrl || !anonKey) return json(res, 503, { error: 'Account verification is not configured.' })
+  const verification = await fetch(`${supabaseUrl}/auth/v1/user`, { headers: { apikey: anonKey, Authorization: `Bearer ${token}` } })
+  if (!verification.ok) return json(res, 401, { error: 'Your Google session is invalid or expired. Please sign in again.' })
+  const user = await verification.json()
+  if (!user.email || user.is_anonymous) return json(res, 403, { error: 'A verified Google account is required.' })
+
+  let raw = ''
+  for await (const chunk of req) {
+    raw += chunk
+    if (raw.length > 16000) return json(res, 413, { error: 'Message is too long.' })
+  }
+  let input
+  try { input = JSON.parse(raw) } catch { return json(res, 400, { error: 'Invalid request.' }) }
+  const name = typeof input.name === 'string' ? input.name.trim().slice(0, 120) : ''
+  const message = typeof input.message === 'string' ? input.message.trim().slice(0, 10000) : ''
+  if (!name || !message) return json(res, 400, { error: 'Please provide your name and message.' })
+
+  if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    const saved = await fetch(`${supabaseUrl}/rest/v1/contact_submissions`, { method: 'POST', headers: { apikey: process.env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ name, email: user.email, message }) })
+    if (!saved.ok) return json(res, 502, { error: 'Your message could not be saved. Please try again.' })
+  }
+  if (!process.env.RESEND_API_KEY) return json(res, 503, { error: 'Email delivery is not configured.' })
+  const safeName = escapeHtml(name)
+  const safeEmail = escapeHtml(user.email)
+  const safeMessage = escapeHtml(message).replace(/\r?\n/g, '<br>')
+  const sent = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: process.env.RESEND_FROM || 'Kavro Agency <onboarding@resend.dev>', to: ['kavroagency21@gmail.com'], reply_to: user.email, subject: `New Kavro inquiry from ${name}`, html: `<h2>New project inquiry</h2><p><strong>Name:</strong> ${safeName}</p><p><strong>Google account:</strong> ${safeEmail}</p><p><strong>Message:</strong></p><p>${safeMessage}</p>` }) })
+  if (!sent.ok) return json(res, 502, { error: 'Email delivery failed. Your inquiry may be saved; please try again shortly.' })
+  return json(res, 200, { ok: true })
 }
 
 createServer(async (req, res) => {
-  if (req.method === 'POST' && req.url === '/api/contact') {
-    let body = ''; req.on('data', (chunk) => { body += chunk }); req.on('end', async () => { try { const data = JSON.parse(body); if (!data.name || !data.email || !data.message || !/^\S+@\S+\.\S+$/.test(data.email)) { res.writeHead(400, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ error: 'Invalid form' })) } const saved = await saveInquiry(data); if (!saved) { res.writeHead(502, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ error: 'Unable to save inquiry' })) } const sent = await sendMail(data); if (!process.env.RESEND_API_KEY) console.log('[Kavro] Contact received (set RESEND_API_KEY to deliver):', data); res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: true, delivered: sent })) } catch { res.writeHead(500, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'Unable to send' })) } }); return
+  if (req.url === '/api/contact') {
+    try { await handleContact(req, res) } catch { if (!res.headersSent) json(res, 500, { error: 'Unable to send your message.' }) }
+    return
   }
-  const requested = normalize(join(root, req.url === '/' ? 'dist/index.html' : `dist${req.url}`)); const fallback = join(root, 'dist/index.html')
-  try { const file = await readFile(requested); res.writeHead(200, { 'Content-Type': mime[extname(requested)] || 'application/octet-stream' }); res.end(file) } catch { try { const file = await readFile(fallback); res.writeHead(200, { 'Content-Type': 'text/html' }); res.end(file) } catch { res.writeHead(404); res.end('Build the app first with npm run build') } }
+  const relative = req.url === '/' || req.url === '/admin' ? 'index.html' : decodeURIComponent(req.url.split('?')[0].slice(1))
+  const requested = normalize(join(root, 'dist', relative))
+  const distRoot = join(root, 'dist')
+  if (!requested.startsWith(distRoot)) { res.writeHead(403); res.end('Forbidden'); return }
+  try {
+    const file = await readFile(requested)
+    res.writeHead(200, { 'Content-Type': mime[extname(requested)] || 'application/octet-stream' })
+    res.end(file)
+  } catch {
+    const file = await readFile(join(distRoot, 'index.html'))
+    res.writeHead(200, { 'Content-Type': 'text/html' })
+    res.end(file)
+  }
 }).listen(port, () => console.log(`Kavro server running at http://localhost:${port}`))

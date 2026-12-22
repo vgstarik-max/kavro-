@@ -1,6 +1,7 @@
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { AdminOverlay, GoogleAuth } from './auth.jsx'
+import { AccountOverlay, AdminOverlay, GoogleAuth, GoogleMark } from './auth.jsx'
+import { supabase, supabaseConfigured } from './lib/supabase'
 import './styles.css'
 
 const services = [
@@ -22,7 +23,7 @@ function Logo() {
 
 function Header() {
   const [open, setOpen] = useState(false)
-  function openLogin(event) { event.preventDefault(); setOpen(false); window.location.hash = 'login' }
+  function openLogin(event) { event.preventDefault(); setOpen(false); sessionStorage.setItem('kavro-auth-intent', 'account'); window.location.hash = 'login' }
   return <header className="site-header">
     <div className="header-inner">
       <Logo />
@@ -32,9 +33,9 @@ function Header() {
         <a href="#studio" onClick={() => setOpen(false)}>Studio</a>
         <a href="#info" onClick={() => setOpen(false)}>Info</a>
         <a href="#models" onClick={() => setOpen(false)}>Models</a>
-        <a className="mobile-login" href="#login" onClick={openLogin}>Sign in with Google <Arrow /></a>
+        <a className="mobile-login" href="#login" onClick={openLogin}><GoogleMark />Sign in with Google <Arrow /></a>
       </nav>
-      <a className="header-login" href="#login" onClick={openLogin}>Sign in <Arrow /></a>
+      <a className="header-login" href="#login" onClick={openLogin}><GoogleMark /> Sign in <Arrow /></a>
       <a className="header-cta" href="#contact">Let&apos;s talk <Arrow /></a>
       <button className={open ? 'menu-toggle is-open' : 'menu-toggle'} onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open}><span /><span /></button>
     </div>
@@ -106,17 +107,45 @@ function Models() {
 function Contact() {
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState('')
+  const [session, setSession] = useState(null)
+  const [name, setName] = useState('')
+  const [message, setMessage] = useState('')
+  useEffect(() => {
+    if (!supabaseConfigured) return undefined
+    let active = true
+    supabase.auth.getSession().then(({ data }) => { if (active) setSession(data.session) })
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => setSession(nextSession))
+    const draft = sessionStorage.getItem('kavro-contact-draft')
+    if (draft) {
+      try { const values = JSON.parse(draft); setName(values.name || ''); setMessage(values.message || '') } catch { sessionStorage.removeItem('kavro-contact-draft') }
+    }
+    return () => { active = false; listener.subscription.unsubscribe() }
+  }, [])
   async function submit(e) {
-    e.preventDefault(); setError(''); const form = new FormData(e.currentTarget); const data = Object.fromEntries(form)
-    if (!data.name || !data.email || !data.message || !/^\S+@\S+\.\S+$/.test(data.email)) { setError('Please add your name, a valid email and a little about the project.'); return }
+    e.preventDefault(); setError('')
+    if (!session) {
+      if (!supabaseConfigured) { setError('Google sign-in is not configured on this deployment.'); return }
+      sessionStorage.setItem('kavro-contact-draft', JSON.stringify({ name, message }))
+      sessionStorage.setItem('kavro-auth-intent', 'contact')
+      window.location.hash = 'login'
+      return
+    }
+    if (!name.trim() || !message.trim()) { setError('Please add your name and a message.'); return }
     setStatus('loading')
-    try { const response = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); if (!response.ok) throw new Error('send'); setStatus('success'); e.currentTarget.reset() } catch { setStatus('error'); setError('Something went wrong. Please email us directly at kavroagency21@gmail.com.') }
+    try {
+      const { data: authData } = await supabase.auth.getSession()
+      if (!authData.session?.access_token) throw new Error('Your Google session expired. Please sign in again.')
+      const response = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authData.session.access_token}` }, body: JSON.stringify({ name: name.trim(), message: message.trim() }) })
+      const result = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(result.error || 'Could not send your inquiry.')
+      setStatus('success'); setName(''); setMessage(''); sessionStorage.removeItem('kavro-contact-draft')
+    } catch (sendError) { setStatus('error'); setError(sendError.message || 'Something went wrong. Please try again.') }
   }
-  return <section className="section contact" id="contact"><div className="container contact-grid"><Reveal><div className="contact-intro"><p className="section-kicker">Have a good one?</p><h2>Let&apos;s make<br /><em>it matter.</em></h2><p>Tell us what you are working on, where you are stuck or where you want to go next.</p><a href="mailto:kavroagency21@gmail.com" className="contact-email">kavroagency21@gmail.com <Arrow /></a></div></Reveal><Reveal><form className="contact-form" onSubmit={submit} noValidate><div className="form-row"><label>Name<input name="name" type="text" placeholder="Your name" /></label><label>Email<input name="email" type="email" placeholder="you@company.com" /></label></div><label>What can we help with?<textarea name="message" rows="4" placeholder="A few words about the project, timeline or ambition..." /></label><div className="form-bottom"><span>{status === 'success' ? 'Thank you — we will be in touch shortly.' : status === 'loading' ? 'Sending your note…' : 'Usually replies within 1–2 working days.'}</span><button className="button button-light" type="submit" disabled={status === 'loading'}>{status === 'loading' ? 'Sending' : 'Send inquiry'} <Arrow /></button></div>{error && <p className="form-error" role="alert">{error}</p>}</form></Reveal></div></section>
+  return <section className="section contact" id="contact"><div className="container contact-grid"><Reveal><div className="contact-intro"><p className="section-kicker">Have a good one?</p><h2>Let&apos;s make<br /><em>it matter.</em></h2><p>Send us a note. Sign in with Google first so we can reply to your account email.</p><a href="mailto:kavroagency21@gmail.com" className="contact-email">kavroagency21@gmail.com <Arrow /></a></div></Reveal><Reveal><form className="contact-form" onSubmit={submit} noValidate><div className="signed-in-line">{session ? <><span className="signed-dot" /> Sending as <strong>{session.user.email}</strong></> : <><GoogleMark /> <span>Google sign-in required to send a message</span></>}</div><label>Name<input name="name" type="text" placeholder="Your name" value={name} onChange={(event) => setName(event.target.value)} /></label><label>What can we help with?<textarea name="message" rows="4" placeholder="A few words about the project, timeline or ambition..." value={message} onChange={(event) => setMessage(event.target.value)} /></label><div className="form-bottom"><span>{status === 'success' ? 'Thank you — your message has been sent.' : status === 'loading' ? 'Sending your note…' : session ? `Reply will go to ${session.user.email}` : 'You will continue with Google before sending.'}</span><button className="button button-light" type="submit" disabled={status === 'loading'}>{status === 'loading' ? 'Sending' : session ? 'Send inquiry' : 'Sign in & send'} <Arrow /></button></div>{error && <p className="form-error" role="alert">{error}</p>}</form></Reveal></div></section>
 }
 
 function Footer() { return <footer className="footer"><div className="footer-bricks" aria-hidden="true">{Array.from({ length: 14 }, (_, index) => <span key={index} />)}</div><div className="container footer-top"><Logo /><p>Digital with direction.<br />Built with intent.</p><a className="footer-arrow" href="#top" aria-label="Back to top">↗</a></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Kavro Agency</span><span>Milan / Worldwide</span><div><a href="mailto:kavroagency21@gmail.com">Email</a></div></div></footer> }
 
-function App() { const authReturn = new URLSearchParams(window.location.search).get('auth') === 'admin'; const initialView = window.location.pathname === '/admin' || authReturn ? '#admin' : window.location.hash; const [hash, setHash] = useState(initialView); useEffect(() => { const observer = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) entry.target.classList.add('is-visible') }), { threshold: 0.12 }); document.querySelectorAll('.reveal').forEach((el) => observer.observe(el)); const onHashChange = () => setHash(window.location.hash); window.addEventListener('hashchange', onHashChange); return () => { observer.disconnect(); window.removeEventListener('hashchange', onHashChange) } }, []); return <><Header /><main><Hero /><About /><Services /><Studio /><Process /><Info /><Models /><Contact /></main><Footer />{hash === '#login' && <GoogleAuth />}{hash === '#admin' && <AdminOverlay />}</> }
+function App() { const params = new URLSearchParams(window.location.search); const authReturn = params.get('auth'); const initialView = window.location.pathname === '/admin' || authReturn === 'admin' ? '#admin' : authReturn === 'contact' ? '#contact' : authReturn === 'account' ? '#account' : window.location.hash; const [hash, setHash] = useState(initialView); useEffect(() => { const observer = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) entry.target.classList.add('is-visible') }), { threshold: 0.12 }); document.querySelectorAll('.reveal').forEach((el) => observer.observe(el)); if (authReturn === 'contact') { document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }); sessionStorage.removeItem('kavro-auth-intent') } else if (authReturn === 'account') sessionStorage.removeItem('kavro-auth-intent'); const onHashChange = () => setHash(window.location.hash); window.addEventListener('hashchange', onHashChange); return () => { observer.disconnect(); window.removeEventListener('hashchange', onHashChange) } }, []); return <><Header /><main><Hero /><About /><Services /><Studio /><Process /><Info /><Models /><Contact /></main><Footer />{hash === '#login' && <GoogleAuth />}{hash === '#admin' && <AdminOverlay />}{hash === '#account' && <AccountOverlay />}</> }
 
 createRoot(document.getElementById('root')).render(<StrictMode><App /></StrictMode>)
