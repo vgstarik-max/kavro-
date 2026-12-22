@@ -24,9 +24,9 @@
 
 .site-logo {
   display: block;
-  width: 132px;
-  height: 44px;
-  object-fit: cover;
+  width: 146px;
+  height: 42px;
+  object-fit: contain;
   object-position: center;
   mix-blend-mode: screen;
 }
