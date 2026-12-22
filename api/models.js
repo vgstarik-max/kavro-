@@ -6,8 +6,8 @@ function json(res, status, body) {
 
 async function getAdminUser(req) {
   const token = req.headers.authorization?.match(/^Bearer\s+(.+)$/i)?.[1]
-  const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
-  const anonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY
+  const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL
+  const anonKey = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY
   if (!token || !supabaseUrl || !anonKey) return null
   const response = await fetch(`${supabaseUrl}/auth/v1/user`, { headers: { apikey: anonKey, Authorization: `Bearer ${token}` } })
   if (!response.ok) return null
@@ -20,7 +20,7 @@ async function getAdminUser(req) {
 }
 
 function serviceConfig() {
-  return { url: process.env.SUPABASE_URL, key: process.env.SUPABASE_SERVICE_ROLE_KEY }
+  return { url: process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL, key: process.env.SUPABASE_SERVICE_ROLE_KEY }
 }
 
 function cleanModel(body) {

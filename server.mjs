@@ -16,8 +16,8 @@ async function handleContact(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed.' })
   const token = req.headers.authorization?.match(/^Bearer\s+(.+)$/i)?.[1]
   if (!token) return json(res, 401, { error: 'Sign in with Google before sending a message.' })
-  const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
-  const anonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY
+  const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL
+  const anonKey = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY
   if (!supabaseUrl || !anonKey) return json(res, 503, { error: 'Account verification is not configured.' })
   const verification = await fetch(`${supabaseUrl}/auth/v1/user`, { headers: { apikey: anonKey, Authorization: `Bearer ${token}` } })
   if (!verification.ok) return json(res, 401, { error: 'Your Google session is invalid or expired. Please sign in again.' })
