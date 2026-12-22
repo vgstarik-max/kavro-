@@ -23,7 +23,16 @@ function Logo() {
 
 function Header() {
   const [open, setOpen] = useState(false)
+  const [session, setSession] = useState(null)
+  useEffect(() => {
+    if (!supabaseConfigured) return undefined
+    let active = true
+    supabase.auth.getSession().then(({ data }) => { if (active) setSession(data.session) })
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => setSession(nextSession))
+    return () => { active = false; listener.subscription.unsubscribe() }
+  }, [])
   function openLogin(event) { event.preventDefault(); setOpen(false); sessionStorage.setItem('kavro-auth-intent', 'account'); window.location.hash = 'login' }
+  const accountLabel = session ? 'Google connected' : 'Sign in with Google'
   return <header className="site-header">
     <div className="header-inner">
       <Logo />
@@ -33,9 +42,9 @@ function Header() {
         <a href="#studio" onClick={() => setOpen(false)}>Studio</a>
         <a href="#info" onClick={() => setOpen(false)}>Info</a>
         <a href="#models" onClick={() => setOpen(false)}>Models</a>
-        <a className="mobile-login" href="#login" onClick={openLogin}><GoogleMark />Sign in with Google <Arrow /></a>
+        <a className={session ? 'mobile-login is-authenticated' : 'mobile-login'} href="#login" onClick={openLogin}><span className={session ? 'google-status is-active' : 'google-status'}><GoogleMark /></span>{accountLabel} <Arrow /></a>
       </nav>
-      <a className="header-login" href="#login" onClick={openLogin}><GoogleMark /> Sign in <Arrow /></a>
+      <a className={session ? 'header-login is-authenticated' : 'header-login'} href="#login" onClick={openLogin}><span className={session ? 'google-status is-active' : 'google-status'}><GoogleMark /></span>{accountLabel} <Arrow /></a>
       <a className="header-cta" href="#contact">Let&apos;s talk <Arrow /></a>
       <button className={open ? 'menu-toggle is-open' : 'menu-toggle'} onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open}><span /><span /></button>
     </div>
@@ -86,14 +95,10 @@ function Services() {
 
 function EuropeMap() {
   return <div className="europe-map" aria-label="KAVRO works across Europe">
-    <svg viewBox="0 0 620 430" role="img" aria-hidden="true">
-      <path className="europe-map-land" d="M91 116 126 81 170 77 198 52 247 64 276 42 322 54 342 82 386 83 421 109 467 116 492 151 478 180 507 204 489 239 451 243 427 273 394 266 366 292 331 281 300 303 266 286 229 301 197 282 167 291 146 258 113 247 104 216 75 194 84 160Z M294 313 319 332 313 366 287 348Z M347 314 370 332 358 382 337 367Z M421 286 457 296 474 331 450 350 428 327Z" />
-      <path className="europe-map-route" d="M178 142 C250 92 328 112 383 154 S455 220 430 270" />
-      <circle className="europe-map-pulse" cx="383" cy="154" r="7" />
-      <circle className="europe-map-pulse europe-map-pulse-delay" cx="383" cy="154" r="18" />
-    </svg>
+    <img className="europe-map-image" src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/European_Union_Locator_Map.svg/960px-European_Union_Locator_Map.svg.png" alt="Map of the 27 European Union member states" loading="lazy" />
     <span className="europe-map-label europe-map-label-top">ONLINE AGENCY / EUROPE</span>
-    <span className="europe-map-label europe-map-label-bottom">KAVRO / EUROPE</span>
+    <span className="europe-map-label europe-map-label-bottom">27 EU MEMBER STATES</span>
+    <span className="europe-map-credit">Map: Qbox673 / CC BY-SA 4.0</span>
   </div>
 }
 
