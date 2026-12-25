@@ -30,3 +30,5 @@ Google sign-in creates a member profile automatically. The `kavroagency21@gmail.
 For Google OAuth, add `https://YOUR_DOMAIN/admin`, `https://YOUR_DOMAIN/?auth=account`, and `https://YOUR_DOMAIN/?auth=contact` to Supabase's redirect allow-list. Google Cloud's authorized redirect URI remains `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback`.
 
 Contact messages require an authenticated Supabase session. The browser sends the session access token; the API verifies it with Supabase Auth and uses the verified account email as `reply_to`. The form never accepts a sender email from the browser.
+
+To diagnose the email deployment without sending a message, open `/api/email-status` on the deployed site. It reports whether the Resend key is present and valid and whether the configured sender domain is verified.
