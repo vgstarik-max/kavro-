@@ -12,5 +12,5 @@ export default async function handler(req, res) {
   const payload = await response.json().catch(() => ({}))
   if (!response.ok) return json(res, 502, { ok: false, reason: payload.message || 'Resend rejected RESEND_API_KEY.', fromDomain })
   const domain = (payload.data || []).find((item) => item.name?.toLowerCase() === fromDomain)
-  return json(res, 200, { ok: true, keyValid: true, fromDomain, senderMode: fromDomain === 'resend.dev' ? 'testing sender' : 'custom domain', domainStatus: domain?.status || (fromDomain === 'resend.dev' ? 'testing' : 'not found'), recipient: 'kavroagency21@gmail.com' })
+  return json(res, 200, { ok: true, keyValid: true, fromDomain, senderMode: fromDomain === 'resend.dev' ? 'testing sender' : 'custom domain', domainStatus: domain?.status || (fromDomain === 'resend.dev' ? 'testing' : 'not found'), recipient: process.env.CONTACT_TO_EMAIL || 'kavroagency21@gmail.com' })
 }

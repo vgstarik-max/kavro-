@@ -23,7 +23,7 @@ The contact form posts to `/api/contact`. Copy `.env.example` to `.env`, add a R
 1. Create a Supabase project and run [`supabase/schema.sql`](supabase/schema.sql) in the SQL Editor.
 2. In Supabase Auth, enable Google provider and add the deployed site URL plus `http://localhost:5173` to the redirect allow-list.
 3. Copy the Supabase URL and anon key to both `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` and the server-side `SUPABASE_URL` / `SUPABASE_ANON_KEY` variables. Keep `SUPABASE_SERVICE_ROLE_KEY` server-only; it is required by `/api/models` for admin model CRUD.
-4. Set `RESEND_API_KEY` and a verified `RESEND_FROM` sender. Contact submissions are stored in Supabase and emailed to `kavroagency21@gmail.com`.
+4. Set `RESEND_API_KEY`, `RESEND_FROM`, and `CONTACT_TO_EMAIL`. Contact submissions are stored in Supabase and emailed to `CONTACT_TO_EMAIL`.
 
 Google sign-in creates a member profile automatically. The `kavroagency21@gmail.com` account is promoted to admin by the database trigger and can open `/admin`. From the admin inbox, use `Manage models` to add, edit, hide, or delete model profiles. Model photos are added through a hosted image URL and the public roster reads active rows from `public.models`.
 
